@@ -1,16 +1,15 @@
 #include <vector>
 #include <string>
 #include <algorithm>
-#include <limits>
+
+#include <opencv2/core.hpp>
+
 #include <PointToVoxel.hpp>
-
-
 cv::Mat generate_bev_density_image(std::unordered_map<cloud::Voxel2d, int> &pixel_map,
                                    Sophus::SE3d &position,
                                    unsigned int img_width, 
                                    unsigned int padding = 2){
     cloud::Voxel2d voxel_position = cloud::PointToVoxel(position.translation());
-    int max = std::for
     int x_constant = voxel_position.x() - static_cast<int>((img_width + padding + 1)/2 + 1);
     int y_constant = voxel_position.y() + static_cast<int>((img_width + padding + 1)/2 );
     int half_padding = padding/2;
