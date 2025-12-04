@@ -9,9 +9,6 @@
 #include "g2o/types/slam3d/vertex_se3.h"
 #include "g2o/types/slam3d/edge_se3.h"
 // #include "g2o/types/sba/types_six_dof_expmap.h"
-//
-#include <eigen/Core>
-#include <eigen/Geometry>
 
 #include "memory"
 struct PoseGraphOptimizerConfig{
@@ -31,22 +28,23 @@ class PoseGraphOptimizer{
 
     }
 
-    void addOdometryReading(Sophus::SE3d &pose,
-                            Sophus::SE3d &relative_measurement,
+    void addOdometryReading(Eigen::Isometry3d &pose,
+                            Eigen::Isometry3d &relative_pose,
                             unsigned int id){
       g2o::VertexSE3* vertex = new g2o::VertexSE3();
       vertex->setId(id);
       vertex->setEstimate(pose);
       optimizer_->addVertex(vertex);
 
-      g2o::EdgeSE3* edge = new g2o::EdgeSE3();
+      g2o::EdgeSE3 edge = new g2o::VertexSE3();
       edge->setVertex(0, optimizer_->getVertex(id-1));
       edge->setVertex(1, optimizer_->getVertex(id));
-      edge->setMeasurement(relative_meausrement);
+      edge->setMeasurement(pose);
       optimizer_->addEdge(edge);
+
     }
 
-    void addLoopClosureReading(Eigen::Isometry3d &measurement,
+    void addLoopClosureReading(Sophus::SE3d &pose,
                                unsigned int source_id,
                                unsigned int target_id){
       g2o::EdgeSE3* edge = new g2o::EdgeSE3();
